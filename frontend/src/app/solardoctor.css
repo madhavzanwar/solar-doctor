@@ -1221,13 +1221,14 @@ summary:focus-visible,
 }
 
 .sd-lumen-hero h1 {
-  margin-top: calc(58 * var(--u));
+  margin-top: calc(34 * var(--u));
   text-align: center;
-  font-size: calc(64 * var(--u));
+  font-size: calc(58 * var(--u));
   line-height: 1.09;
   font-weight: 500;
   letter-spacing: -0.022em;
   color: var(--lumen-ink);
+  text-shadow: 0 2px 18px color-mix(in srgb, rgba(255, 255, 255, 0.55) calc((1 - var(--k)) * 100%), rgba(11, 20, 38, 0.35));
 }
 
 .sd-lumen-hero h1 > span {
@@ -1243,8 +1244,8 @@ summary:focus-visible,
   font-style: normal;
   color: color-mix(
     in srgb,
-    #14202f calc((1 - var(--k2)) * 42%),
-    color-mix(in srgb, #fff calc(var(--k2) * 100%), #7c8794)
+    #1e2d3d calc((1 - var(--k2)) * 75%),
+    color-mix(in srgb, #fff calc(var(--k2) * 100%), #3d4d5e)
   );
 }
 

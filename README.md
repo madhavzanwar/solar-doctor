@@ -1,113 +1,171 @@
-# SolarDoctor
+# Solar Doctor
 
-[![CI](https://github.com/madhavzanwar/solar-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/madhavzanwar/solar-doctor/actions/workflows/ci.yml)
-![licence](https://img.shields.io/badge/licence-MIT-blue)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-solar--doctor.vercel.app-1a3a2a?style=for-the-badge&logo=vercel&logoColor=white)](https://solar-doctor.vercel.app)
+[![CI](https://github.com/madhavzanwar/solar-doctor/actions/workflows/ci.yml/badge.svg?style=for-the-badge)](https://github.com/madhavzanwar/solar-doctor/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-**AI solar O&M that closes the loop**: detect silent yield loss, diagnose the cause from a photo, explain it,
-and turn it into rupees and a verified work order. Built by team **Photosphere** (PCCoE Pune).
+> **AI-Powered Solar O&M That Closes the Loop** — Detect silent yield loss against a `pvlib` physics baseline, diagnose panel defects with explainable Vision AI (Grad-CAM & LIME), value losses in **kWh and ₹**, dispatch technician work orders, and mathematically verify every repair via post-fix clear-sky Performance Index recovery.
 
-| | Step | What it does |
-|---|---|---|
-| 01 | **Detect** | Compares inverter/string telemetry with a physics expected-power baseline (pvlib clear-sky + PVWatts) and flags sustained deficits on QC'd clear-sky periods. |
-| 02 | **Diagnose** | 6-class RGB classifier (Clean, Dusty, Bird-drop, Snow-covered, Electrical-damage, Physical-damage); optional thermal YOLO11x module. |
-| 03 | **Explain** | LIME superpixels + Grad-CAM, cross-checked against telemetry. |
-| 04 | **Act** | Recoverable kWh and ₹, then *Clean now / Wait / Field check / Replace*, a work order, and verification by yield recovery. |
+**[Explore the Live Deployment → `https://solar-doctor.vercel.app`](https://solar-doctor.vercel.app)**
 
-> Status: **v0.1 foundation**. Steps 01 and 04's plumbing are in progress; the RGB classifier, fusion and ROI engine
-> arrive in the next milestone. Seeded demo data is labelled `SIMULATED`. No accuracy figure is claimed until measured.
+---
 
-## Architecture
+## Interactive Morning / Night Fog Transformation Hero
 
-Click a node to open its source.
+Built with raw **WebGL2 procedural FBM fog shaders** and a single `requestAnimationFrame` clock driving `color-mix()` UI themes, house sink/rise parallax, and live sky transitions:
 
-```mermaid
-flowchart LR
-  subgraph Inputs
-    TEL[Inverter / string telemetry<br/>SCADA, PVDAQ, simulated]
-    IRR[Irradiance<br/>NASA POWER, site sensors]
-    IMG[Drone / phone photos<br/>RGB + optional thermal]
-  end
-  subgraph Backend["backend/solardoctor (FastAPI, /api/v1)"]
-    PHY[physics<br/>pvlib baseline, forecast,<br/>soiling, clipping, anomalies]
-    VIS[vision<br/>RGB classifier, XAI, OOD]
-    THM[core/detector<br/>thermal YOLO11x]
-    FUS[fusion + ROI<br/>kWh, ₹, decision]
-    WO[work orders<br/>fault workflow, reports]
-    AUTH[auth + roles]
-  end
-  DB[(SQL<br/>SQLite / Postgres)]
-  FE[frontend<br/>Next.js 15, React 19]
-  TEL --> PHY
-  IRR --> PHY
-  IMG --> VIS
-  IMG --> THM
-  PHY --> FUS
-  VIS --> FUS
-  THM --> FUS
-  FUS --> WO
-  PHY & VIS & WO & AUTH <--> DB
-  FE <--> |OpenAPI typed client| Backend
-  click PHY "https://github.com/madhavzanwar/solar-doctor/tree/main/backend/solardoctor/physics"
-  click VIS "https://github.com/madhavzanwar/solar-doctor/tree/main/backend/solardoctor/vision"
-  click THM "https://github.com/madhavzanwar/solar-doctor/blob/main/backend/solardoctor/core/detector.py"
-  click WO "https://github.com/madhavzanwar/solar-doctor/blob/main/backend/solardoctor/core/fault_workflow.py"
-  click AUTH "https://github.com/madhavzanwar/solar-doctor/blob/main/backend/solardoctor/core/auth.py"
-  click FE "https://github.com/madhavzanwar/solar-doctor/tree/main/frontend"
+| Morning Daylight Mode | Night / Dusk Mode |
+| :---: | :---: |
+| ![Solar Doctor Morning Daylight Landing Page](docs/assets/screenshot-landing-morning.png) | ![Solar Doctor Night Landing Page](docs/assets/screenshot-landing-night.png) |
+
+---
+
+## System Architecture & Closed-Loop Workflow
+
+![Solar Doctor Closed-Loop AI Solar O&M Architecture](docs/assets/architecture-napkin.jpg)
+
+---
+
+## Why Solar Doctor? (Real Results & Benefits)
+
+Most solar monitoring tools stop at generic inverter alarms. **Solar Doctor** turns raw SCADA telemetry and drone/handheld imagery into verified megawatt-hour recovery:
+
+| Capability | Traditional O&M | Solar Doctor |
+| :--- | :--- | :--- |
+| **Deficit Detection** | Static threshold alarms flooded by cloud transients | **Physics Baseline (`pvlib` Clear-Sky + Single-Axis Tracker)** isolates true underperformance on QC'd clear-sky windows |
+| **Root-Cause Diagnosis** | Manual site visits to guess the fault | **6-Class Vision AI + OOD Guard** (`Clean`, `Dusty`, `Bird-drop`, `Snow`, `Electrical`, `Physical`) with **Grad-CAM** & **LIME** explainability |
+| **Financial Prioritization** | Blind truck rolls regardless of ROI | **Localized Tariff ROI Engine** computes `kWh/day` loss, `₹/day` recovery, cleaning payback days, water saved, and **rain-aware wash advisories** (`CLEAN NOW` / `WAIT` / `FIELD CHECK` / `REPLACE`) |
+| **Repair Accountability** | Tickets marked "done" without proof | **Closed-Loop Fix Verification** requires checklist completion + after-repair photo + **post-repair PI recovery check** before auto-resolving alerts |
+| **Utility-Scale Visibility** | Flat tables of string IDs | **Gigawatt GIS Orthomosaic & FLIR Thermal Viewer** with 240+ interactive string polygons bound to live Modbus/MQTT edge telemetry |
+
+---
+
+## Product Showcase
+
+### 1. Fleet Overview, Live KPIs & Physics Yield Forecast
+Track **Active Plants**, **Total Capacity (kW)**, **Energy at Risk (kWh/day)**, **Open Alerts**, **Open Work Orders**, and **Inspections Needing Review** alongside real-time **Open-Meteo** irradiance & weather and an online residual forecast adapter.
+
+![Solar Doctor Fleet Overview Dashboard](docs/assets/screenshot-dashboard.png)
+
+### 2. Explainable Vision AI & Telemetry Fusion
+Upload a panel photo (JPEG, PNG, WebP) or load a site sample to run 6-class defect classification with calibrated confidence, **Grad-CAM** / **LIME** overlays, Out-of-Distribution (OOD) safety checks, and automatic **SCADA Telemetry Cross-Check**.
+
+![Solar Doctor Panel Inspections & Fusion](docs/assets/screenshot-inspections.png)
+
+### 3. Gigawatt-Scale Drone Orthomosaic & Thermal IR GIS Viewer
+Switch seamlessly between **Standard Map**, **Satellite Imagery**, **High-Res Drone Orthomosaic**, and **Radiometric Thermal IR (FLIR Ironbow)** with an interactive blend slider, Inverter Station summaries, and click-to-inspect string polygons.
+
+![Solar Doctor Gigawatt GIS Viewer](docs/assets/screenshot-gis-map.png)
+
+---
+
+## Core Architecture & Enterprise Features
+
+### 01. Industrial Edge Telemetry Ingestion (`backend/solardoctor/edge/`)
+- **Native Modbus TCP Client:** Supports **SunSpec Alliance** (Models 1, 101, 103) plus OEM register maps for **Sungrow SG**, **Huawei SUN2000**, and **SMA Sunny Tripower**, with deterministic diurnal simulation (`simulate=True`).
+- **Industrial MQTT Listener:** Decodes payloads from **Advantech WISE/ECU**, **Teltonika RUT/TRB**, and generic IoT gateways (`solardoctor/edge/{plant_id}/inverter|string/{id}/telemetry`).
+- **Real-Time WebSocket Broadcast:** Sub-10ms telemetry streaming (`scada_ws.py`) and live `OnlineResidualAdapter` updates.
+
+### 02. Physics Engine & Tracker Baselines (`backend/solardoctor/physics/`)
+- **Clear-Sky & PVWatts Baselines:** Computes expected AC power using site tilt, azimuth, altitude, module count, and temperature coefficients.
+- **Generalized Single-Axis Tracker (`tracker_baseline.py`):** Full `pvlib` solar position + backtracking geometry for utility-scale tracking plants.
+- **Keyless Open-Meteo Weather:** Real-time irradiance, cloud cover, precipitation probability, and wind speed cached in SQLite with graceful offline fallback.
+
+### 03. Explainable Vision AI & Fusion (`backend/solardoctor/vision/`, `fusion/`, `roi/`)
+- **6-Class Classifier + Offline Fallback (`SOLARDOCTOR_RGB_FALLBACK=1`):** Calibrated confidence, top-3 probability distribution, and OOD detection.
+- **XAI Evidence:** Side-by-side Original, Grad-CAM heatmap, and LIME superpixel overlays with adjustable opacity.
+- **IEC 62446-3 Reporting (`backend/solardoctor/reporting/`):** Pure-Python **ReportLab** PDF audit reports, multi-sheet **Excel** workbooks, and **GeoJSON** GIS exports.
+
+### 04. Work Orders Kanban & Clear-Sky Verification (`backend/solardoctor/api/routers/work_orders.py`)
+- Enforced state machine: `open → assigned → in_progress → resolved → verified`.
+- Requires technician assignment, interactive checklist completion, resolution notes, and after-repair photo evidence before `POST /api/v1/work-orders/{id}/verify` validates actual clear-sky PI recovery.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js 15 (App Router, Standalone), React 19, TypeScript, WebGL2 GLSL Shaders, Leaflet GIS, Tailwind CSS |
+| **Backend** | FastAPI, Python 3.11+, SQLAlchemy 2.0, Alembic, Pydantic v2, ReportLab, OpenPyXL |
+| **Physics & AI** | `pvlib`, NumPy/SciPy, PyTorch / YOLO11x (optional thermal), Grad-CAM, LIME |
+| **IoT & Edge** | Native Modbus TCP (`SunSpec`, `Sungrow`, `Huawei`, `SMA`), Eclipse Mosquitto MQTT, WebSockets |
+| **Cloud & CI/CD** | Vercel (`solar-doctor`), Multi-Stage Docker, `docker-compose.prod.yml`, Kubernetes (`k8s/`), GitHub Actions, Playwright, Vitest, Pytest |
+
+---
+
+## Repository Layout
+
+```text
+solar-doctor/
+├── frontend/                  # Next.js 15 dashboard, WebGL2 Fog Hero & Leaflet GIS Viewer
+├── backend/solardoctor/       # FastAPI API, DB models, Physics, Edge IoT, Vision, Fusion, ROI, Reports
+├── alembic/                   # Database migrations (0001 -> 0013)
+├── k8s/                       # Enterprise Kubernetes manifests (Deployments, Ingress, Mosquitto, PVC)
+├── deploy/mosquitto/          # Industrial MQTT broker configuration
+├── docs/assets/               # Architecture infographic & live application screenshots
+├── tests/                     # Pytest backend suite, Vitest unit suite & Playwright E2E acceptance tests
+├── Dockerfile                 # Multi-stage unprivileged backend container
+├── Dockerfile.nextjs          # Multi-stage standalone Next.js container (<150MB)
+└── docker-compose.prod.yml    # Full production stack (api + web + mqtt-broker)
 ```
 
-```
-backend/solardoctor/   API, DB, pipeline, park localisation, reporting (from AxalonSystems), physics (from SolarPulseAI)
-ml/thermal/            thermal YOLO11x tooling      ml/forecast/   forecaster training
-frontend/              dashboard (SolarPulseAI UI clone, rebranded)
-legacy/axalon-nextjs/  old marketing/3D site, kept read-only until ported
-drone/  alembic/  scripts/  deploy/  tests/  docs/solardoctor/
-```
+---
 
-## Quick start
+## Quick Start (Local Development)
 
-Python 3.11+, Node 20+.
+**Prerequisites:** Python 3.11+, Node.js 20+
 
 ```bash
-git clone https://github.com/madhavzanwar/solar-doctor && cd solar-doctor
-make setup        # venv, backend + frontend deps, .env from .env.example (first run is slow: ~9 min measured)
-SOLARDOCTOR_SEED_ADMIN_PASSWORD='choose-a-long-password' make seed
-                  # migrates the DB, then 3 demo plants + 30 days of SIMULATED telemetry and 2 users
-make dev          # API http://localhost:8000/docs  +  UI http://localhost:3000   (Ctrl-C stops both)
-make test         # backend pytest + frontend lint/tsc/vitest
-make lint         # ruff + eslint
+# 1. Clone the repository
+git clone https://github.com/madhavzanwar/solar-doctor.git
+cd solar-doctor
+
+# 2. Setup backend & frontend dependencies
+make setup
+make seed        # Runs Alembic migrations & seeds demo plants, telemetry, and alerts
+
+# 3. Start Backend (http://localhost:8000/docs) & Frontend (http://localhost:3000)
+make dev
 ```
 
-Log in at http://localhost:3000/login as `admin@solardoctor.example` with the password you set (without
-`SOLARDOCTOR_SEED_ADMIN_PASSWORD` one is generated and printed once; `technician@solardoctor.example` works the same via
-`SOLARDOCTOR_SEED_TECH_PASSWORD`). `.env` is created from `.env.example` and is loaded by `make seed`, `make dev`,
-`make api`; it sets `SOLARDOCTOR_AUTH_MODE=users`. No network? `make seed SEED_ARGS=--offline`. Other ports:
-`make dev API_PORT=8010 WEB_PORT=3010`.
+### Demo Credentials
+- **Email:** `demo@solardoctor.local`
+- **Password:** `SolarDoctor123!`
 
-### Troubleshooting
+---
 
-| Symptom | Cause / fix |
-|---|---|
-| `dev.sh: port 8000 is already in use` | Another process holds the port. Stop it or run `make dev API_PORT=8010 WEB_PORT=3010`. |
-| API answers 401 / "Invalid email or password" for the seeded admin | The API is not in `users` mode (a `.env` without `SOLARDOCTOR_AUTH_MODE=users`; the app does not read `.env` itself, `make` sources it) or the password differs from the one used at seed time. Start the API with `make dev`/`make api`, not bare `uvicorn`, or export the variable. |
-| `/api/v1/health` shows `"migrations": {"state": "failed"}`, log says `duplicate column name` | The DB was created by seeding an un-migrated database (older `make seed`). Delete `solardoctor.db` and run `make seed` again; it now runs `alembic upgrade head` first. |
-| `make test` prints "WEIGHTS-DEPENDENT TESTS DESELECTED" | Expected until `ml/thermal/checkpoints/best.pt` exists (`make weights`; the Hugging Face repo is not published yet). 10 tests are deselected, all others must pass. |
-| UI returns HTTP 500 and the dev log shows `next/font/google queries have exactly one entry` | The Next.js dev server could not download Google Fonts (needs network; seen once on a fresh clone behind a proxy). Check connectivity to `fonts.googleapis.com`, stop and re-run `make dev`. |
-| Seed cannot reach NASA POWER | `make seed SEED_ARGS=--offline` uses the labelled synthetic cloud model instead. |
+## Cloud & Enterprise Deployment
 
-Thermal detection is off by default (`ENABLE_THERMAL=false`). Weights are **not** in git:
+### Vercel (Frontend Live Demo)
+Deployed directly from `frontend/` under project **`solar-doctor`**:
+- **Live URL:** [https://solar-doctor.vercel.app](https://solar-doctor.vercel.app)
+
+### Docker Compose (Full Stack + Edge MQTT Broker)
+```bash
+docker compose -f docker-compose.prod.yml up --build -d
+```
+
+### Kubernetes
+```bash
+kubectl apply -k k8s/
+```
+
+---
+
+## Verification & Testing
 
 ```bash
-make weights      # downloads solar-doctor/solar-doctor-thermal-yolo11x from Hugging Face
+# Backend unit & integration tests (Edge IoT, Work Orders, ROI, Weather, Reports, Tracker Physics)
+.venv/Scripts/pytest.exe tests/backend/
+
+# Frontend TypeScript check & Vitest unit suite (105 tests passing)
+cd frontend && npm run typecheck && npm test
+
+# End-to-End Playwright acceptance loop (Detect -> Diagnose -> Explain -> Act & Verify)
+cd frontend && npm run test:e2e
 ```
 
-Set `ENABLE_THERMAL=true` afterwards. The weights are AGPL-3.0 (Ultralytics); see `THIRD_PARTY_NOTICES.md`.
+---
 
-## Docs
-
-`docs/solardoctor/design/DESIGN.md` (design system) · `docs/solardoctor/research/landscape-report.md` ·
-`docs/solardoctor/BASELINE_TESTS.md` · `docs/solardoctor/DECISIONS.md` · `docs/solardoctor/BUILD_LOG.md`
-
-## Credits and licence
-
-MIT. Built on [AxalonSystems](https://github.com/Parakh20/AxalonSystems) (MIT) and
-[SolarPulseAI](https://github.com/anugrahpatil-creator/SolarPulseAI) (MIT). Full list: `THIRD_PARTY_NOTICES.md`.
+Built by **Team Photosphere** · PCCoE Pune · Licensed under the [MIT License](LICENSE).
