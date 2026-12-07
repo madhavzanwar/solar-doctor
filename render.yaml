@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: solar-doctor-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONSAFEPATH
+        value: "1"
+      - key: SOLARDOCTOR_RGB_FALLBACK
+        value: "1"
+      - key: SOLARDOCTOR_DB_URL
+        value: sqlite:////app/data/solardoctor.db
+      - key: SOLARDOCTOR_OUTPUT_DIR
+        value: /app/data/output
+      - key: SOLARDOCTOR_CORS_ORIGINS
+        value: https://solar-doctor.vercel.app,http://localhost:3000
+      - key: SOLARDOCTOR_AUTH_MODE
+        value: required
+      - key: SOLARDOCTOR_JWT_SECRET
+        generateValue: true
