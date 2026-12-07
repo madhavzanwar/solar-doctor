@@ -3,6 +3,7 @@ import {
   Bricolage_Grotesque,
   Geist,
   Geist_Mono,
+  Instrument_Sans,
   Instrument_Serif,
   Source_Sans_3,
   Syne,
@@ -26,6 +27,12 @@ const bricolage = Bricolage_Grotesque({
 });
 const geist = Geist({ variable: "--f-geist", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--f-geist-mono", subsets: ["latin"], display: "swap" });
+const instrumentSans = Instrument_Sans({
+  variable: "--f-instrument-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
 const instrument = Instrument_Serif({
   variable: "--f-instrument",
   subsets: ["latin"],
@@ -63,6 +70,7 @@ export default function RootLayout({
     bricolage.variable,
     geist.variable,
     geistMono.variable,
+    instrumentSans.variable,
     instrument.variable,
     syne.variable,
     sourceSans.variable,
