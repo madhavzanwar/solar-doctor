@@ -137,9 +137,9 @@ make dev
 
 ## Cloud & Enterprise Deployment
 
-### Vercel (Frontend Live Demo)
-Deployed directly from `frontend/` under project **`solar-doctor`**:
-- **Live URL:** [https://solar-doctor.vercel.app](https://solar-doctor.vercel.app)
+### Vercel (Live Frontend + Serverless Backend)
+- **Frontend Live App:** [https://solar-doctor.vercel.app](https://solar-doctor.vercel.app)
+- **Backend FastAPI Serverless API:** [https://solar-doctor-api.vercel.app/health](https://solar-doctor-api.vercel.app/health) (with automatic cold-start demo seeding, `pvlib`, `ReportLab`, `SOLARDOCTOR_RGB_FALLBACK=1`, and stateless HMAC session tokens)
 
 ### Docker Compose (Full Stack + Edge MQTT Broker)
 ```bash
