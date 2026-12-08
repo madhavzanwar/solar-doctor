@@ -62,16 +62,15 @@ export function Features() {
                   {feature.body}
                 </p>
               </div>
-              <div className="relative aspect-[4/3] overflow-hidden sm:col-start-2 lg:col-auto">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-md border border-[color:var(--line)] shadow-xs sm:col-start-2 lg:col-auto">
                 <Image
                   src={feature.image}
                   alt={feature.alt}
                   fill
-                  className="object-cover"
+                  className="object-cover transition-transform duration-300 hover:scale-[1.03]"
                   sizes="(min-width: 1024px) 240px, 100vw"
-                  quality={40}
+                  quality={75}
                 />
-                <div className="absolute inset-0 bg-[rgba(10,22,16,0.72)]" />
               </div>
             </li>
           ))}
